@@ -1,0 +1,13 @@
+{
+    "name": "acer/retailflow-engine",
+    "authors": [
+        {
+            "name": "Aswathiselvaannam",
+            "email": "aswathiselvaannam@gmail.com"
+        }
+    ],
+    "require": {
+        "phpmailer/phpmailer": "^7.0",
+        "dompdf/dompdf": "^3.1"
+    }
+}
