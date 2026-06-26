@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetailFlow ERP Portal</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ========================================== -->
+    <!--          AUTHENTICATION SECTION            -->
+    <!-- ========================================== -->
+    <div id="auth-section" class="auth-wrapper" style="display: none;">
+        
+        <!-- Login Form -->
+        <div id="login-box" class="auth-card">
+            <div class="auth-header">
+                <h1>RetailFlow</h1>
+                <p>Welcome back! Please login to your account</p>
+            </div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="name@retailflow.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Sign In</button>
+            </form>
+            <p style="text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-secondary);">
+                Don't have an account? <a href="#" onclick="showAuthView('register')" style="color: var(--color-primary); text-decoration: none; font-weight: 500;">Register here</a>
+            </p>
+        </div>
+
+        <!-- Register Form -->
+        <div id="register-box" class="auth-card" style="display: none;">
+            <div class="auth-header">
+                <h1>Create Account</h1>
+                <p>Register a new system operator credentials</p>
+            </div>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" class="form-control" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" class="form-control" placeholder="name@retailflow.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" class="form-control" placeholder="Min 6 characters" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Send OTP</button>
+            </form>
+            <p style="text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-secondary);">
+                Already registered? <a href="#" onclick="showAuthView('login')" style="color: var(--color-primary); text-decoration: none; font-weight: 500;">Sign In</a>
+            </p>
+        </div>
+
+        <!-- OTP Verification Form -->
+        <div id="otp-box" class="auth-card" style="display: none;">
+            <div class="auth-header">
+                <h1>Verify OTP</h1>
+                <p>An OTP code has been sent to your email</p>
+            </div>
+            
+            <!-- Local OTP display box for testing ease -->
+            <div id="demo-otp-display" class="otp-display" style="display: none;">
+                <span style="font-size: 11px; text-transform: uppercase; display: block; font-weight: normal; margin-bottom: 5px; color: var(--text-secondary)">Demo Test OTP Code:</span>
+                <span id="demo-otp-code">000000</span>
+            </div>
+
+            <form onsubmit="handleVerifyOTP(event)">
+                <div class="form-group">
+                    <label for="otp-code">Enter 6-Digit OTP</label>
+                    <input type="text" id="otp-code" class="form-control" placeholder="123456" maxlength="6" required style="text-align: center; font-size: 20px; letter-spacing: 5px;">
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 10px;">Verify & Activate</button>
+            </form>
+            <p style="text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-secondary);">
+                Wrong email? <a href="#" onclick="showAuthView('register')" style="color: var(--color-primary); text-decoration: none; font-weight: 500;">Go Back</a>
+            </p>
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!--           MAIN APPLICATION SECTION         -->
+    <!-- ========================================== -->
+    <div id="app-section" class="app-container" style="display: none;">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h2>RetailFlow</h2>
+                <span>v1.0</span>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a class="sidebar-link active" data-view="dashboard">
+                        <span>📊</span> Dashboard
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" data-view="pos">
+                        <span>🛒</span> POS Checkout
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" data-view="products">
+                        <span>📦</span> Products
+                    </a>
+                </li>
+                <li class="sidebar-item admin-only">
+                    <a class="sidebar-link" data-view="categories">
+                        <span>🏷️</span> Categories
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" data-view="sales">
+                        <span>🧾</span> Sales History
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" data-view="purchases">
+                        <span>📥</span> Purchases / Stock In
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" data-view="customers">
+                        <span>👥</span> Customers
+                    </a>
+                </li>
+                <li class="sidebar-item admin-only">
+                    <a class="sidebar-link" data-view="suppliers">
+                        <span>🏭</span> Suppliers
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" data-view="payments">
+                        <span>💳</span> Payments
+                    </a>
+                </li>
+                <li class="sidebar-item admin-only">
+                    <a class="sidebar-link" data-view="reports">
+                        <span>📈</span> Reports
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="user-info-badge">
+                    <div id="avatar-letter" class="user-avatar">A</div>
+                    <div class="user-details">
+                        <h4 id="badge-user-name">Operator</h4>
+                        <p id="badge-user-role">Role</p>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="btn btn-secondary btn-sm" style="width: 100%;">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Panel Content -->
+        <main class="main-content">
+            
+            <!-- Top Header Bar -->
+            <header class="topbar">
+                <div class="page-title">
+                    <h2 id="current-view-title">Dashboard Overview</h2>
+                </div>
+                <div class="topbar-actions">
+                    <span id="system-date" style="font-size: 13px; color: var(--text-secondary);"></span>
+                </div>
+            </header>
+
+            <!-- Rendered Dynamic Views -->
+            <div class="content-body">
+                
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="dashboard-view" class="view-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-title">Gross Revenue</div>
+                            <div id="stat-total-sales" class="stat-value">$0.00</div>
+                        </div>
+                        <div class="stat-card success">
+                            <div id="card-2-title" class="stat-title">Total Purchases</div>
+                            <div id="stat-total-purchases" class="stat-value">$0.00</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div id="card-3-title" class="stat-title">Net Profit</div>
+                            <div id="stat-profit" class="stat-value">$0.00</div>
+                        </div>
+                        <div class="stat-card danger">
+                            <div id="card-4-title" class="stat-title">Stock Available</div>
+                            <div id="stat-available-stock" class="stat-value">0</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-sections">
+                        <div class="dashboard-panel">
+                            <h3>Recent Sales Activity</h3>
+                            <div class="table-container">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Invoice No</th>
+                                            <th>Total</th>
+                                            <th>Paid</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-sales-tbody">
+                                        <!-- Sales load dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="dashboard-panel">
+                            <h3>Alert Center</h3>
+                            <div id="dash-low-stock-alert" class="badge badge-success" style="padding: 15px; width: 100%; text-align: center; border-radius: 8px;">
+                                <span id="dash-low-stock-count" style="font-size: 24px; font-weight: bold; display: block;">0</span>
+                                LOW STOCK PRODUCTS
+                            </div>
+                            <p style="margin-top: 15px; font-size: 13px; color: var(--text-secondary); text-align: center;">
+                                Reorder immediately from your supplier dashboard to replenish stock items.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. PRODUCTS VIEW -->
+                <section id="products-view" class="view-section">
+                    <div class="filter-bar">
+                        <input type="text" id="prod-search" class="form-control" placeholder="Search product name..." oninput="loadProductsList()">
+                        <select id="prod-filter-category" class="form-control" onchange="loadProductsList()">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select id="prod-filter-status" class="form-control" onchange="loadProductsList()">
+                            <option value="">All Stock Status</option>
+                            <option value="available">In Stock</option>
+                            <option value="out_of_stock">Out of Stock</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="openAddProductModal()">Add Product</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Thumbnail</th>
+                                    <th>Product Name</th>
+                                    <th>Sales Price</th>
+                                    <th>Qty Available</th>
+                                    <th>Sample Barcode</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-tbody">
+                                <!-- Products render dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination-container">
+                        <span id="prod-page-info">Page 1 of 1</span>
+                        <div class="pagination-buttons">
+                            <button id="prod-prev-btn" class="btn btn-secondary btn-sm" onclick="changeProductPage('prev')">Previous</button>
+                            <button id="prod-next-btn" class="btn btn-secondary btn-sm" onclick="changeProductPage('next')">Next</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. CATEGORIES VIEW (ADMIN) -->
+                <section id="categories-view" class="view-section">
+                    <div class="dashboard-sections" style="grid-template-columns: 1fr 2fr;">
+                        <div class="dashboard-panel">
+                            <h3>Add Category</h3>
+                            <form onsubmit="saveCategory(event)">
+                                <div class="form-group">
+                                    <label for="cat-name">Category Name</label>
+                                    <input type="text" id="cat-name" class="form-control" placeholder="e.g. Mobile Phones" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Category</button>
+                            </form>
+                        </div>
+                        <div class="dashboard-panel">
+                            <h3>Category Listing</h3>
+                            <div class="table-container">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Name</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="categories-tbody">
+                                        <!-- Categories load dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. POS VIEW -->
+                <section id="pos-view" class="view-section">
+                    <div class="pos-container">
+                        <!-- Left Panel: Product and Barcode Selection -->
+                        <div class="pos-products">
+                            <h3>Add Products to Invoice</h3>
+                            <div style="margin-top: 15px;">
+                                <div class="form-group">
+                                    <label for="pos-product-select">1. Select Product</label>
+                                    <select id="pos-product-select" class="form-control" style="width: 100%; height: 42px;" onchange="handlePOSProductChange()">
+                                        <option value="">-- Choose Product --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pos-barcode-select">2. Select Barcode (Available Stock Items)</label>
+                                    <select id="pos-barcode-select" class="form-control" style="width: 100%; height: 42px;">
+                                        <option value="">-- Select Barcode --</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary" style="width: 100%; height: 44px; margin-top: 10px;" onclick="addBarcodeToPOSCart()">
+                                    🛒 Add Selected Item to Cart
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Cart Review -->
+                        <div class="pos-cart">
+                            <h3>Invoice Cart</h3>
+                            
+                            <div class="form-group" style="margin-top: 15px;">
+                                <label for="pos-customer">Select Customer (Required)</label>
+                                <select id="pos-customer" class="form-control" style="width: 100%;">
+                                    <option value="">Walk-in Customer</option>
+                                </select>
+                            </div>
+
+                            <div class="cart-items-list">
+                                <table class="custom-table" style="border: none;">
+                                    <tbody id="pos-cart-tbody">
+                                        <!-- Cart items render dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="cart-totals">
+                                <div class="total-row">
+                                    <span>Subtotal</span>
+                                    <span id="pos-subtotal">$0.00</span>
+                                </div>
+                                <div class="total-row">
+                                    <span>GST (18%)</span>
+                                    <span id="pos-gst">$0.00</span>
+                                </div>
+                                <div class="total-row grand">
+                                    <span>Grand Total</span>
+                                    <span id="pos-grand-total">$0.00</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pos-paid-amount">Paid Amount ($)</label>
+                                <input type="number" id="pos-paid-amount" class="form-control" step="0.01" value="0.00" oninput="updatePOSChange()">
+                            </div>
+
+                            <div class="total-row" style="margin-bottom: 20px;">
+                                <span>Balance Invoice Due:</span>
+                                <strong id="pos-balance" class="text-danger">$0.00</strong>
+                            </div>
+
+                            <button class="btn btn-success" style="width: 100%; height: 48px; font-weight: bold; font-size: 16px;" onclick="submitPOSSale()">
+                                Place Order & Generate Invoice
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. SALES VIEW -->
+                <section id="sales-view" class="view-section">
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice ID</th>
+                                    <th>Customer</th>
+                                    <th>Grand Total</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-tbody">
+                                <!-- Sales load dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 6. PURCHASES VIEW -->
+                <section id="purchases-view" class="view-section">
+                    <div class="dashboard-sections" style="grid-template-columns: 1fr 2fr;">
+                        <div class="dashboard-panel">
+                            <h3>Record Stock Purchase</h3>
+                            <form id="purchase-form" onsubmit="submitNewPurchase(event)">
+                                <div class="form-group">
+                                    <label for="pur-supplier">Supplier</label>
+                                    <select id="pur-supplier" class="form-control" required>
+                                        <option value="">-- Choose Supplier --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pur-product">Product to Buy</label>
+                                    <select id="pur-product" class="form-control" required>
+                                        <option value="">-- Choose Product --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pur-qty">Quantity (Units to stock)</label>
+                                    <input type="number" id="pur-qty" class="form-control" min="1" value="10" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pur-paid">Paid Amount ($)</label>
+                                    <input type="number" id="pur-paid" class="form-control" step="0.01" value="0.00">
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Record Stock Purchase</button>
+                            </form>
+                        </div>
+                        <div class="dashboard-panel">
+                            <h3>Stock Purchase Invoices</h3>
+                            <div class="table-container">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Purchase ID</th>
+                                            <th>Supplier</th>
+                                            <th>Total Cost</th>
+                                            <th>Paid</th>
+                                            <th>Balance</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="purchases-tbody">
+                                        <!-- Purchases load dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. CUSTOMERS VIEW -->
+                <section id="customers-view" class="view-section">
+                    <div class="filter-bar" style="justify-content: space-between;">
+                        <h3>Manage Customer Database</h3>
+                        <button class="btn btn-primary" onclick="openAddCustomerModal()">Add Customer</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer Name</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Address</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customers-tbody">
+                                <!-- Customers load dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 8. SUPPLIERS VIEW (ADMIN) -->
+                <section id="suppliers-view" class="view-section">
+                    <div class="filter-bar" style="justify-content: space-between;">
+                        <h3>Manage Supplier Database</h3>
+                        <button class="btn btn-primary" onclick="openAddSupplierModal()">Add Supplier</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Supplier Name</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="suppliers-tbody">
+                                <!-- Suppliers load dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 9. PAYMENTS VIEW -->
+                <section id="payments-view" class="view-section">
+                    <div class="dashboard-sections" style="grid-template-columns: 1fr 2fr;">
+                        <div class="dashboard-panel">
+                            <h3>Record Sales Payment</h3>
+                            <form id="payment-record-form" onsubmit="recordPayment(event)">
+                                <div class="form-group">
+                                    <label for="pay-sale-id">Select Due Invoice</label>
+                                    <select id="pay-sale-id" class="form-control" onchange="handlePaySaleChange()" required>
+                                        <option value="">-- Select Due Invoice --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pay-amount">Payment Amount ($)</label>
+                                    <input type="number" id="pay-amount" class="form-control" step="0.01" placeholder="0.00" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pay-method">Payment Method</label>
+                                    <select id="pay-method" class="form-control">
+                                        <option value="Cash">Cash</option>
+                                        <option value="Card">Card</option>
+                                        <option value="UPI">UPI</option>
+                                        <option value="Bank Transfer">Bank Transfer</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-success" style="width: 100%;">Record Payment</button>
+                            </form>
+                        </div>
+                        <div class="dashboard-panel">
+                            <h3>Payment Transaction History</h3>
+                            <div class="table-container">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Transaction ID</th>
+                                            <th>Invoice Ref</th>
+                                            <th>Customer ID</th>
+                                            <th>Amount</th>
+                                            <th>Method</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="payments-tbody">
+                                        <!-- Payments load dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 10. REPORTS VIEW (ADMIN) -->
+                <section id="reports-view" class="view-section">
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card" style="grid-column: span 4;">
+                            <div class="stat-title">Revenue Generated in Filtered Range</div>
+                            <div id="report-revenue" class="stat-value" style="color: var(--color-success)">$0.00</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-sections">
+                        <!-- Sales report -->
+                        <div class="dashboard-panel">
+                            <h3>Revenue & Sales Logs</h3>
+                            
+                            <div class="filter-bar" style="margin-top: 15px; margin-bottom: 15px;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label style="margin-bottom: 2px;">From</label>
+                                    <input type="date" id="rep-from-date" class="form-control" onchange="triggerSalesReportFilter()">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label style="margin-bottom: 2px;">To</label>
+                                    <input type="date" id="rep-to-date" class="form-control" onchange="triggerSalesReportFilter()">
+                                </div>
+                            </div>
+
+                            <div class="table-container">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Sale ID</th>
+                                            <th>Customer</th>
+                                            <th>Total</th>
+                                            <th>Paid</th>
+                                            <th>Balance</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="report-sales-tbody">
+                                        <!-- Report dynamic -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Stock report -->
+                        <div class="dashboard-panel">
+                            <h3>Current Stock Status</h3>
+                            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product ID</th>
+                                            <th>Name</th>
+                                            <th>Available Qty</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="report-stock-tbody">
+                                        <!-- Report dynamic -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!--            MODALS & OVERLAYS               -->
+    <!-- ========================================== -->
+
+    <!-- Product Modal (Add/Edit) -->
+    <div id="product-modal" class="modal-overlay">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h3 id="prod-modal-title">Product details</h3>
+                <button class="close-btn" onclick="closeModal('product-modal')">×</button>
+            </div>
+            <form onsubmit="saveProduct(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="prod-id">
+                    <div class="form-group">
+                        <label for="prod-name">Product Name</label>
+                        <input type="text" id="prod-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prod-category">Category</label>
+                        <select id="prod-category" class="form-control" required>
+                            <option value="">Select Category</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prod-price">Retail Price ($)</label>
+                        <input type="number" id="prod-price" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prod-min-stock">Low Stock Warning Threshold</label>
+                        <input type="number" id="prod-min-stock" class="form-control" value="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prod-image">Product Image (Optional)</label>
+                        <input type="file" id="prod-image" class="form-control" accept="image/*">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('product-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Restock Modal -->
+    <div id="restock-modal" class="modal-overlay">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h3>Increase Stock</h3>
+                <button class="close-btn" onclick="closeModal('restock-modal')">×</button>
+            </div>
+            <form onsubmit="submitRestock(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="restock-product-id">
+                    <p style="margin-bottom: 20px; font-size: 14px;">
+                        Adjusting warning threshold stock count for: <strong id="restock-product-name" class="text-success"></strong>
+                    </p>
+                    <div class="form-group">
+                        <label for="restock-quantity">Add Quantity</label>
+                        <input type="number" id="restock-quantity" class="form-control" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('restock-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Update Stock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Customer Modal (Add/Edit) -->
+    <div id="customer-modal" class="modal-overlay">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h3 id="cust-modal-title">Customer</h3>
+                <button class="close-btn" onclick="closeModal('customer-modal')">×</button>
+            </div>
+            <form onsubmit="saveCustomer(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="cust-id">
+                    <div class="form-group">
+                        <label for="cust-name">Customer Name</label>
+                        <input type="text" id="cust-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cust-phone">Phone Number (10 digits)</label>
+                        <input type="text" id="cust-phone" class="form-control" pattern="[0-9]{10}" placeholder="e.g. 9876543210" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cust-email">Email Address</label>
+                        <input type="email" id="cust-email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cust-address">Home Address</label>
+                        <input type="text" id="cust-address" class="form-control" placeholder="City, State">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('customer-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Supplier Modal (Add/Edit) -->
+    <div id="supplier-modal" class="modal-overlay">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h3 id="supplier-modal-title">Supplier</h3>
+                <button class="close-btn" onclick="closeModal('supplier-modal')">×</button>
+            </div>
+            <form onsubmit="saveSupplier(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="supplier-id">
+                    <div class="form-group">
+                        <label for="supplier-name">Supplier Name</label>
+                        <input type="text" id="supplier-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="supplier-phone">Phone Number</label>
+                        <input type="text" id="supplier-phone" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="supplier-email">Email Address</label>
+                        <input type="email" id="supplier-email" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('supplier-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Supplier</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PDF Invoice Modal -->
+    <div id="invoice-modal" class="modal-overlay">
+        <div class="modal-window" style="max-width: 800px; height: 90vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h3>Sales Tax Invoice PDF</h3>
+                <button class="close-btn" onclick="closeModal('invoice-modal')">×</button>
+            </div>
+            <div class="modal-body" style="flex: 1; padding: 0;">
+                <iframe id="invoice-iframe" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+            </div>
+            <div class="modal-footer">
+                <a id="invoice-download-link" href="" target="_blank" class="btn btn-success">Open in New Tab</a>
+                <button type="button" class="btn btn-secondary" onclick="closeModal('invoice-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Imports -->
+    <script src="app.js"></script>
+    <script>
+        // System date update
+        document.getElementById('system-date').innerText = new Date().toLocaleDateString(undefined, {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+    </script>
+</body>
+</html>

@@ -6,49 +6,12 @@ header("Content-Type: application/json");
 
 require '../../config/constants.php';
 require BASE_PATH . '/config/db.php';
+require BASE_PATH . '/middleware/auth.php';
+require BASE_PATH . '/middleware/role.php';
 
-// ---------------- AUTH ---------------- //
-$headers = getallheaders();
-$authHeader = $headers['Authorization'] ?? '';
-
-if(!$authHeader){
-    echo json_encode([
-        "status"=>"error",
-        "message"=>"Authorization header missing"
-    ]);
-    exit;
-}
-
-if(strpos($authHeader, 'Bearer ') !== 0){
-    echo json_encode([
-        "status"=>"error",
-        "message"=>"Invalid Authorization format"
-    ]);
-    exit;
-}
-
-$token = trim(substr($authHeader, 7));
-$token_safe = mysqli_real_escape_string($conn, $token);
-
-$res = mysqli_query($conn, "SELECT * FROM users WHERE token='$token_safe'");
-$user = mysqli_fetch_assoc($res);
-
-if(!$user){
-    echo json_encode([
-        "status"=>"error",
-        "message"=>"Invalid or expired token"
-    ]);
-    exit;
-}
-
-// optional admin check
-if($user['role'] !== 'admin'){
-    echo json_encode([
-        "status"=>"error",
-        "message"=>"Access denied - Admin only"
-    ]);
-    exit;
-}
+// 🔐 AUTH
+$user = authenticate();
+requireAdmin();
 
 // ---------------- FETCH STOCK ---------------- //
 $query = "
@@ -89,3 +52,4 @@ echo json_encode([
     "count"=>count($data),
     "data"=>$data
 ]);
+?>

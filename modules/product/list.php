@@ -38,22 +38,27 @@ if($category_id!=''){
 }
 
 if($status!=''){
-    $where .= " AND s.status='$status'";
+    if($status === 'available'){
+        $where .= " AND (SELECT COUNT(*) FROM stock_items WHERE product_id = p.id AND status = 'available') > 0";
+    } else {
+        $where .= " AND (SELECT COUNT(*) FROM stock_items WHERE product_id = p.id AND status = 'available') = 0";
+    }
 }
 
 // COUNT
 $count = mysqli_fetch_assoc(mysqli_query($conn,"
 SELECT COUNT(*) as total 
 FROM product p
-LEFT JOIN stock s ON p.id=s.product_id
 WHERE $where
 "));
 
 // DATA
 $res = mysqli_query($conn,"
-SELECT p.*, s.quantity, s.barcode, s.status
+SELECT p.*, 
+       COALESCE((SELECT COUNT(*) FROM stock_items WHERE product_id = p.id AND status = 'available'), 0) AS quantity,
+       (SELECT barcode FROM stock_items WHERE product_id = p.id AND status = 'available' LIMIT 1) AS barcode,
+       IF((SELECT COUNT(*) FROM stock_items WHERE product_id = p.id AND status = 'available') > 0, 'available', 'out of stock') AS status
 FROM product p
-LEFT JOIN stock s ON p.id=s.product_id
 WHERE $where
 ORDER BY p.id $sort
 LIMIT $limit OFFSET $offset

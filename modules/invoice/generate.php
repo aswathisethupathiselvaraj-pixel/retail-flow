@@ -123,5 +123,5 @@ file_put_contents($file_path, $dompdf->output());
 // ================= RESPONSE =================
 echo json_encode([
     "status"=>"success",
-    "pdf_url"=>"http://localhost:8080/retailflow-engine/uploads/".$file_name
+    "pdf_url"=>"uploads/".$file_name
 ]);

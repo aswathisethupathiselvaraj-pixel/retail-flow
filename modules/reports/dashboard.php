@@ -6,42 +6,16 @@ header("Content-Type: application/json");
 
 require '../../config/constants.php';
 require BASE_PATH . '/config/db.php';
+require BASE_PATH . '/middleware/auth.php';
+require BASE_PATH . '/middleware/role.php';
 
-// ---------------- AUTH ---------------- //
-$headers = getallheaders();
-$authHeader = $headers['Authorization'] ?? '';
-
-if(!$authHeader){
-    echo json_encode([
-        "status"=>"error",
-        "message"=>"Authorization header missing"
-    ]);
-    exit;
-}
-
-if(strpos($authHeader, 'Bearer ') !== 0){
-    echo json_encode([
-        "status"=>"error",
-        "message"=>"Invalid Authorization format"
-    ]);
-    exit;
-}
-
-$token = trim(substr($authHeader, 7));
-$res = mysqli_query($conn, "SELECT * FROM users WHERE token='$token'");
-$user = mysqli_fetch_assoc($res);
-
-if(!$user){
-    echo json_encode([
-        "status"=>"error",
-        "message"=>"Invalid or expired token"
-    ]);
-    exit;
-}
+// 🔐 AUTH
+$user = authenticate();
+requireAdmin();
 
 // ---------------- DASHBOARD DATA ---------------- //
 
-// total customers (FIXED)
+// total customers
 $customers = mysqli_fetch_assoc(mysqli_query($conn, "
 SELECT COUNT(*) as total FROM customers
 "));
@@ -53,7 +27,7 @@ SELECT COUNT(*) as total FROM product
 
 // total purchases
 $purchases = mysqli_fetch_assoc(mysqli_query($conn, "
-SELECT SUM(total_amount) as total FROM purchase
+SELECT SUM(total) as total FROM purchase
 "));
 
 // total sales
@@ -61,9 +35,11 @@ $sales = mysqli_fetch_assoc(mysqli_query($conn, "
 SELECT SUM(total) as total FROM sales
 "));
 
-// low stock
+// low stock items (available count < 5, including 0)
 $low_stock = mysqli_fetch_assoc(mysqli_query($conn, "
-SELECT COUNT(*) as total FROM stock WHERE quantity < 5
+SELECT COUNT(*) as total 
+FROM product p
+WHERE (SELECT COUNT(*) FROM stock_items WHERE product_id = p.id AND status = 'available') < 5
 "));
 
 // ---------------- RESPONSE ---------------- //
@@ -77,3 +53,4 @@ echo json_encode([
         "low_stock_items" => (int)$low_stock['total']
     ]
 ]);
+?>
